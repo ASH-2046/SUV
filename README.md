@@ -12,6 +12,8 @@
 
 </div>
 
+> 🎉 **Accepted at AAAI 2027** (The Forty-First AAAI Conference on Artificial Intelligence).
+
 <p align="center">
   <img src="assets/suv_teaser.png" alt="SUV overview" width="82%">
 </p>
@@ -340,11 +342,11 @@ experiments/navsimv2/  NAVSIM v2 adapter, devkit, and official EPDMS evaluation
 If you find SUV useful, please cite our paper:
 
 ```bibtex
-@article{yuan2026suv,
+@inproceedings{yuan2027suv,
   title={SUV: Future Scene Understanding as Video Generation for End-to-End Driving},
   author={Yuan, Yibo and Fu, Jiacheng and Zhu, Jiangtong and Li, Yi and Han, Jianhua and Tian, Meng and Liu, Zhuohan and Xiong, Zhiwei and Xu, Hang and Fang, Jianwu and Xue, Jianru},
-  journal={arXiv preprint arXiv:2608.03084},
-  year={2026}
+  booktitle={Proceedings of the Forty-First AAAI Conference on Artificial Intelligence (AAAI)},
+  year={2027}
 }
 ```
 
