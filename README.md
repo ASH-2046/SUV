@@ -30,22 +30,21 @@ and does not rely on candidate-trajectory selection.
 > - **Paper:** [arXiv:2608.03084](https://arxiv.org/abs/2608.03084) | [PDF](https://arxiv.org/pdf/2608.03084)
 > - If you have any questions, please feel free to contact: *Yibo Yuan* ([Yyb_XJTU@stu.xjtu.edu.cn](mailto:Yyb_XJTU@stu.xjtu.edu.cn)).
 
-## Contents
+## Table of Contents
 
 - [Method](#method)
-- [Demos](#qualitative-demos)
+- [Qualitative Demos](#qualitative-demos)
 - [Results](#results)
-- [Installation](#installation)
-- [Evaluation](#evaluation)
+- [Getting Started](#getting-started)
 - [Citation](#citation)
 
 ## TODO
 
 - [x] Release the pretrained checkpoint, inference code, and
   NAVSIM v1/v2 evaluation.
+- [x] Release the [SAM 3 and DA3 labeling pipeline](experiments/labeling/README.md)
+  for NAVSIM segmentation, relative depth, and instance tracks.
 - [ ] Release the training code and configurations.
-- [ ] Release the structured-target preparation pipeline for
-  segmentation, relative depth, and instance tracks.
 - [ ] Release the WOD-E2E training and evaluation pipeline.
 
 ## Highlights
@@ -168,7 +167,30 @@ All listed methods use one front camera. S1 and S2 are the two official
 | **SUV** | S1 | 96.9 | 94.2 | 99.3 | 99.6 | 84.1 | 95.6 | 96.7 | 97.8 | 79.6 | 82.3 | **36.9** |
 |  | S2 | 82.7 | 74.2 | 85.9 | 98.4 | 86.0 | 78.9 | 47.2 | 95.9 | 69.1 | 43.9 |  |
 
-## Model Zoo
+## Getting Started
+
+1. [Installation](#installation)
+2. [Model Zoo](#model-zoo)
+3. [Data Preparation](#data-preparation)
+4. [Evaluation](#evaluation)
+
+### Installation
+
+```bash
+# Install the SUV environment
+conda create -n suv python=3.10 -y
+conda activate suv
+pip install -U pip
+pip install torch==2.7.1+cu128 torchvision==0.22.1+cu128 \
+  --extra-index-url https://download.pytorch.org/whl/cu128
+pip install -e .
+
+# Install NAVSIM
+git clone https://github.com/autonomousvision/navsim.git /path/to/navsim
+pip install -e /path/to/navsim
+```
+
+### Model Zoo
 
 The same SUV checkpoint supports NAVSIM v1 and NAVSIM v2 evaluation.
 
@@ -211,23 +233,7 @@ file are listed on the [model card](https://huggingface.co/ASH-2046/SUV). The
 Wan directory comes directly from the
 [official Wan2.2 repository](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B).
 
-## Installation
-
-```bash
-# Install the SUV environment
-conda create -n suv python=3.10 -y
-conda activate suv
-pip install -U pip
-pip install torch==2.7.1+cu128 torchvision==0.22.1+cu128 \
-  --extra-index-url https://download.pytorch.org/whl/cu128
-pip install -e .
-
-# Install NAVSIM
-git clone https://github.com/autonomousvision/navsim.git /path/to/navsim
-pip install -e /path/to/navsim
-```
-
-## Data Preparation
+### Data Preparation
 
 Download the NAVSIM logs, camera sensor blobs, NuPlan maps, and official metric
 caches by following the corresponding NAVSIM instructions. The expected common
@@ -256,7 +262,7 @@ ${OPENSCENE_DATA_ROOT}/
     └── synthetic_scene_pickles
 ```
 
-## Evaluation
+### Evaluation
 
 Text embeddings depend on the dynamic driving prompts and must be prepared once
 before scoring. The preparation scripts scan the evaluation splits, encode each
@@ -270,7 +276,7 @@ entrypoints default to four-GPU sharding with `CUDA_VISIBLE_DEVICES=0,1,2,3`;
 set it to a single ID only when a single-GPU run is required. Existing cache
 entries are reused unless `OVERWRITE=true` is set.
 
-### NAVSIM v1
+#### NAVSIM v1
 
 NAVSIM v1 uses the package installed in the active environment:
 
@@ -288,11 +294,11 @@ bash experiments/navsimv1/scripts/evaluation/run_pdm_score.sh
 See the [NAVSIM v1 evaluation guide](experiments/navsimv1/README.md) for path
 overrides and multi-GPU options.
 
-### NAVSIM v2 `navtest`
+#### NAVSIM v2 `navtest`
 
-NAVSIM v2 uses the vendored evaluation devkit by default. Build the shared text
-embedding cache once; this command includes both `navtest` and
-`navhard_two_stage` prompts:
+NAVSIM v2 uses the vendored evaluation devkit by default. The first command
+caches prompts for both `navtest` and `navhard_two_stage`. For `navtest` alone,
+append `--train-test-split navtest` to the first command.
 
 ```bash
 # Export one shared cache for navtest and navhard_two_stage
@@ -305,7 +311,9 @@ CUDA_VISIBLE_DEVICES=0,1,2,3 \
 bash experiments/navsimv2/scripts/evaluation/run_epdm_score.sh
 ```
 
-### NAVSIM v2 `navhard`
+The scorer writes results to `$NAVSIM_EXP_ROOT/suv_navsimv2_navtest/`.
+
+#### NAVSIM v2 `navhard`
 
 Configure the reactive two-stage assets first:
 
@@ -315,9 +323,9 @@ export SYNTHETIC_SCENES_PATH=/path/to/navhard_two_stage/synthetic_scene_pickles
 export METRIC_CACHE_PATH=/path/to/navsim_v2/navhard_metric_cache
 ```
 
-Create the metric cache if it is not already available, then run the official
-two-stage scorer. The shared text embeddings prepared above already include
-the `navhard_two_stage` prompts:
+If you cached only `navtest` prompts, rerun `precompute_text_embeddings.sh`
+with `--train-test-split navhard_two_stage`. Create the metric cache if needed,
+then run the two-stage scorer.
 
 ```bash
 bash experiments/navsimv2/scripts/run_navhard_metric_caching.sh
@@ -343,10 +351,13 @@ If you find SUV useful, please cite our paper:
 
 ```bibtex
 @inproceedings{yuan2027suv,
-  title={SUV: Future Scene Understanding as Video Generation for End-to-End Driving},
-  author={Yuan, Yibo and Fu, Jiacheng and Zhu, Jiangtong and Li, Yi and Han, Jianhua and Tian, Meng and Liu, Zhuohan and Xiong, Zhiwei and Xu, Hang and Fang, Jianwu and Xue, Jianru},
-  booktitle={Proceedings of the Forty-First AAAI Conference on Artificial Intelligence (AAAI)},
-  year={2027}
+  title     = {{SUV}: Future Scene Understanding as Video Generation
+               for End-to-End Driving},
+  author    = {Yuan, Yibo and Fu, Jiacheng and Zhu, Jiangtong and
+               Li, Yi and Han, Jianhua and Tian, Meng and Liu, Zhuohan and
+               Xiong, Zhiwei and Xu, Hang and Fang, Jianwu and Xue, Jianru},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
 }
 ```
 
