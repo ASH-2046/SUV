@@ -130,6 +130,11 @@ def _front_path(frame, sensor_dir):
 
 
 def raw_clips(root, split, scene_filter):
+    for clip, _ in raw_windows(root, split, scene_filter):
+        yield clip
+
+
+def raw_windows(root, split, scene_filter):
     """Apply the official log/token allowlists with SUV's four plus eight frame window."""
     import yaml
 
@@ -158,12 +163,13 @@ def raw_clips(root, split, scene_filter):
                 raise ValueError(f"Log name mismatch for {token} in {path}")
             future = frames[i + 1 : i + 1 + FUTURE]
             missing.remove(token)
-            yield Clip(
+            clip = Clip(
                 path.stem,
                 token,
                 images=tuple(_front_path(frame, sensor_dir) for frame in future),
                 frame_tokens=tuple(frame["token"] for frame in future),
             )
+            yield clip, frames[i + 1 - HISTORY : i + 1 + FUTURE]
     if missing:
         raise ValueError(
             f"Missing {len(missing)} {split} tokens, e.g. {min(missing)}. Check split and logs."

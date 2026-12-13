@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "suv"
 version = "0.1.0"
-description = "SUV checkpoint inference and official NAVSIM evaluation"
+description = "SUV training, inference and NAVSIM evaluation"
 requires-python = ">=3.10"
 dependencies = [
   "einops==0.8.1",
@@ -22,6 +22,12 @@ dependencies = [
   "torch==2.7.1+cu128",
   "tqdm==4.66.5",
   "transformers==4.49.0",
+]
+
+[project.optional-dependencies]
+train = [
+  "accelerate==1.12.0",
+  "deepspeed==0.18.5",
 ]
 
 [tool.setuptools.package-dir]

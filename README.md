@@ -44,7 +44,7 @@ and does not rely on candidate-trajectory selection.
   NAVSIM v1/v2 evaluation.
 - [x] Release the [SAM 3 and DA3 labeling pipeline](experiments/labeling/README.md)
   for NAVSIM segmentation, relative depth, and instance tracks.
-- [ ] Release the training code and configurations.
+- [x] Release the [NAVSIM training code and configurations](#training).
 - [ ] Release the WOD-E2E training and evaluation pipeline.
 
 ## Highlights
@@ -172,7 +172,8 @@ All listed methods use one front camera. S1 and S2 are the two official
 1. [Installation](#installation)
 2. [Model Zoo](#model-zoo)
 3. [Data Preparation](#data-preparation)
-4. [Evaluation](#evaluation)
+4. [Training](#training)
+5. [Evaluation](#evaluation)
 
 ### Installation
 
@@ -198,9 +199,8 @@ The same SUV checkpoint supports NAVSIM v1 and NAVSIM v2 evaluation.
 | --- | --- | --- | --- |
 | SUV | NAVSIM v1 / v2 | 1× front camera | [Download (12 GB)](https://huggingface.co/ASH-2046/SUV) |
 
-The released `suv_navsim.pt` contains the trained SUV video and action expert
-weights. Wan2.2 is a separate runtime dependency downloaded from its official
-repository; Wan weights are not included in the SUV checkpoint.
+The released `suv_navsim.pt` includes both trained experts, so evaluation
+requires no separate ActionDiT checkpoint.
 
 Install the Hugging Face CLI, then download the SUV checkpoint and the complete
 official Wan2.2 base-model directory:
@@ -245,21 +245,36 @@ export NUPLAN_MAPS_ROOT=/path/to/navsim/maps
 export NAVSIM_EXP_ROOT=/path/to/evaluation_outputs
 ```
 
-The configured `CKPT_LOCAL_DIR` contains `suv_navsim.pt`, the Wan VAE, text
-encoder, and tokenizer shown above. Set `TEXT_EMBEDDING_CACHE_DIR` separately
-for the generated prompt embeddings. The SUV checkpoint contains the
-video/action expert weights, so a separate ActionDiT checkpoint is not
-required.
-
-The default dataset layout is:
+Training uses the `trainval` logs and images. Evaluation uses `test` for
+`navtest` and `navhard_two_stage` for NAVSIM v2 `navhard`.
 
 ```text
 ${OPENSCENE_DATA_ROOT}/
-├── navsim_logs/test
-├── sensor_blobs/test
+├── navsim_logs/{trainval,test}
+├── sensor_blobs/{trainval,test}
 └── navhard_two_stage/
     ├── sensor_blobs
     └── synthetic_scene_pickles
+```
+
+### Training
+
+The [NAVSIM v1 configuration](experiments/navsimv1/config/train.yaml) trains
+SUV on `navtrain` for 60 epochs with 8 samples per GPU. Training starts from
+Wan2.2-TI2V-5B and does not require `suv_navsim.pt`.
+
+Generate [SAM 3 and DA3 labels](experiments/labeling/README.md) for `navtrain`.
+In the SUV environment, set the paths listed in the
+[training guide](experiments/navsimv1/README.md#training), then run the
+following commands from the repository root.
+
+```bash
+python -m pip install -e '.[train]'
+TRAIN=experiments/navsimv1/scripts/training/train_suv_navsimv1.sh
+
+bash "$TRAIN" --prepare  # Build the index and cache text embeddings
+bash "$TRAIN" --check    # Check one training and one validation sample
+bash "$TRAIN"            # Train on all visible GPUs
 ```
 
 ### Evaluation
@@ -340,8 +355,9 @@ complete path configuration.
 ## Repository Structure
 
 ```text
-src/suv/               SUV model loading and inference
-experiments/navsimv1/  NAVSIM v1 adapter and official PDM evaluation
+src/suv/               SUV models, joint training loss, and inference
+experiments/labeling/  SAM 3 and DA3 labels for NAVSIM
+experiments/navsimv1/  NAVSIM v1 training and official PDM evaluation
 experiments/navsimv2/  NAVSIM v2 adapter, devkit, and official EPDMS evaluation
 ```
 

@@ -134,9 +134,12 @@ def flex_sdpa(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, ctx_mask: torch
     v = v.contiguous()
     try:
         return _flex_attention_fn(q, k, v, block_mask=block_mask)
-    except Exception:
-        # Compiled path unhappy (e.g. under checkpoint/DeepSpeed) -> eager flex.
+    except RuntimeError:
+        # Checkpointing stops recomputation with a control-flow exception.
+        # Let it propagate, or a second attention call corrupts the saved tensor count.
         from torch.nn.attention.flex_attention import flex_attention as _eager
 
+        if _flex_attention_fn is _eager:
+            raise
         _flex_attention_fn = _eager
         return _eager(q, k, v, block_mask=block_mask)
