@@ -15,7 +15,7 @@
 ## 🔥 News
 
 - **[2026.12.14]** 🚗 In a new [HUGSIM closed-loop evaluation](#hugsim), SUV achieved an **HD-Score of 0.439** across all **436 scenarios** using one front camera.
-- **[2026.12.13]** 🚀 We released the [NAVSIM training code and configurations](#training) and the [SAM 3 and DA3 labeling pipeline](experiments/labeling/README.md).
+- **[2026.12.13]** 🚀 We released [NAVSIM training code and configs](#training) and the [SAM 3 / DA3 labeling pipeline](experiments/labeling/README.md).
 - **[2026.11]** 🎉 SUV was accepted at **AAAI 2027**!
 - **[2026.08]** We released the [paper](https://arxiv.org/abs/2608.03084), [pretrained checkpoint](https://huggingface.co/ASH-2046/SUV), inference code, and [NAVSIM v1/v2 evaluation scripts](#evaluation).
 
