@@ -12,7 +12,12 @@
 
 </div>
 
-> 🎉 **Accepted at AAAI 2027** (The Forty-First AAAI Conference on Artificial Intelligence).
+## 🔥 News
+
+- **[2026.12.14]** 🚗 In a new [HUGSIM closed-loop evaluation](#hugsim), SUV achieved an **HD-Score of 0.439** across all **436 scenarios** using one front camera.
+- **[2026.12.13]** 🚀 We released the [NAVSIM training code and configurations](#training) and the [SAM 3 and DA3 labeling pipeline](experiments/labeling/README.md).
+- **[2026.11]** 🎉 SUV was accepted at **AAAI 2027**!
+- **[2026.08]** We released the [paper](https://arxiv.org/abs/2608.03084), [pretrained checkpoint](https://huggingface.co/ASH-2046/SUV), inference code, and [NAVSIM v1/v2 evaluation scripts](#evaluation).
 
 <p align="center">
   <img src="assets/suv_teaser.png" alt="SUV overview" width="82%">
@@ -37,15 +42,6 @@ and does not rely on candidate-trajectory selection.
 - [Results](#results)
 - [Getting Started](#getting-started)
 - [Citation](#citation)
-
-## TODO
-
-- [x] Release the pretrained checkpoint, inference code, and
-  NAVSIM v1/v2 evaluation.
-- [x] Release the [SAM 3 and DA3 labeling pipeline](experiments/labeling/README.md)
-  for NAVSIM segmentation, relative depth, and instance tracks.
-- [x] Release the [NAVSIM training code and configurations](#training).
-- [ ] Release the WOD-E2E training and evaluation pipeline.
 
 ## Highlights
 
@@ -166,6 +162,30 @@ All listed methods use one front camera. S1 and S2 are the two official
 |  | S2 | 79.6 | 73.3 | 84.9 | 97.8 | 85.8 | 76.6 | 47.7 | 95.4 | 75.3 | 41.7 |  |
 | **SUV** | S1 | 96.9 | 94.2 | 99.3 | 99.6 | 84.1 | 95.6 | 96.7 | 97.8 | 79.6 | 82.3 | **36.9** |
 |  | S2 | 82.7 | 74.2 | 85.9 | 98.4 | 86.0 | 78.9 | 47.2 | 95.9 | 69.1 | 43.9 |  |
+
+### HUGSIM
+
+*These closed-loop results do not appear in the original paper.*
+
+We evaluated [SUV](experiments/hugsim/README.md) with one front camera and
+averaged scores over all 436 scenarios. `nC` denotes the number of camera views.
+**Bold** marks the highest score in each column among the single-camera methods shown.
+
+| Method | Sensors | NC | DAC | TTC | Comfort | PDMS | RC | HD-Score |
+| --- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Latent-WAM | 3C | 0.434 | 0.942 | 0.368 | 0.968 | 0.360 | 0.394 | 0.244 |
+| [LTF](https://arxiv.org/html/2608.20974v2) | 3C | 0.443 | 0.928 | 0.375 | 0.948 | 0.365 | 0.380 | 0.231 |
+| BeyondDrive (LTFv7) | 3C | – | – | – | – | – | 0.462 | 0.348 |
+| DrivoR | 4C | 0.522 | 0.956 | 0.462 | 0.939 | 0.448 | 0.472 | 0.325 |
+| UniAD | 6C | 0.656 | 0.932 | 0.516 | 0.663 | 0.494 | 0.438 | 0.312 |
+| VAD | 6C | 0.412 | 0.903 | 0.280 | 0.953 | 0.283 | 0.301 | 0.139 |
+| DriveWAM | 1C | 0.419 | 0.956 | 0.366 | 0.944 | 0.358 | 0.440 | 0.278 |
+| AutoDrive-R²-7B | 1C | 0.359 | 0.847 | 0.299 | 0.943 | 0.271 | 0.323 | 0.149 |
+| DriveVLA-W0 | 1C | 0.562 | 0.936 | 0.483 | 0.969 | 0.473 | 0.457 | 0.331 |
+| Drive-JEPA | 1C | **0.739** | **0.965** | **0.686** | 0.852 | **0.653** | 0.432 | 0.338 |
+| **SUV** | 1C | 0.668 | 0.957 | 0.622 | **0.989** | 0.612 | **0.532** | **0.439** |
+
+Baselines retain their published aggregation rules. A dash indicates an unreported value.
 
 ## Getting Started
 
